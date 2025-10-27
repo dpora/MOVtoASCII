@@ -101,22 +101,37 @@ def covertImageToAscii(im, cols, moreLevels):
     return aimg
 
 def ASCIItoIMAGE(aimg, image):
-    font_path = r"c:\Users\136dp\source\repos\ASCII-Conversion\courier-mon.ttf"
+    # Try to find font file in current directory first, then use fallback
+    font_path = None
+    font_candidates = [
+        "courier-mon.ttf",
+        "courier.ttf", 
+        os.path.join(os.path.dirname(__file__), "courier-mon.ttf"),
+        os.path.join(os.path.dirname(__file__), "courier.ttf")
+    ]
+    
+    for font_file in font_candidates:
+        if os.path.exists(font_file):
+            font_path = font_file
+            break
+    
+    # Create font with fallback
+    try:
+        if font_path:
+            f = ImageFont.truetype(font_path, 8)
+        else:
+            f = ImageFont.load_default()
+    except:
+        f = ImageFont.load_default()
 
     # create new image
-    i = Image.new("RGB",image.size)
-
-    # Load font to get text size
-
-    f = ImageFont.truetype(font_path,8)
-
+    i = Image.new("RGB", image.size, color='white')
 
     # get a drawing context
     d = ImageDraw.Draw(i)
 
     # draw multiline text
-    #d.multiline_text((0, 0), aimg, spacing=2, font=f,font_size=2)
-    d.multiline_text((0, 0), aimg, font=f)
+    d.multiline_text((0, 0), aimg, font=f, fill='black')
 
     return i
 
